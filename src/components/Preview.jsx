@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { WIDTH, HEIGHT, FPS, TOTAL_FRAMES } from '../lib/animation.js'
 import { drawFrame } from '../lib/draw.js'
 import { warm } from '../lib/tiles.js'
+import { mapStyle } from '../lib/mapStyles.js'
 import { soundtrack } from '../lib/music.js'
 
-export default function Preview({ anim, year, hook, paused }) {
+export default function Preview({ anim, year, hook, style, paused }) {
   const canvas = useRef(null)
   const frame = useRef(0)
   const [playing, setPlaying] = useState(true)
@@ -43,8 +44,10 @@ export default function Preview({ anim, year, hook, paused }) {
     frame.current = 0
     setShown(0)
     setPlaying(true)
-    if (anim) warm(anim.cameras)
   }, [anim])
+  useEffect(() => {
+    if (anim) warm(anim.cameras, mapStyle(style).layer)
+  }, [anim, style])
 
   useEffect(() => {
     if (!anim) return
@@ -62,12 +65,12 @@ export default function Preview({ anim, year, hook, paused }) {
       }
       previous = now
       // Redraw even when paused so late map tiles appear.
-      if (!paused) drawFrame(ctx, anim, Math.floor(frame.current), { year, hook })
+      if (!paused) drawFrame(ctx, anim, Math.floor(frame.current), { year, hook, style })
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [anim, year, hook, playing, paused])
+  }, [anim, year, hook, style, playing, paused])
 
   const toggle = () => {
     if (frame.current >= TOTAL_FRAMES - 1) {

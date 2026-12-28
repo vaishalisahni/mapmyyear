@@ -1,5 +1,6 @@
 import { WIDTH, HEIGHT, FPS, TRAVEL_FRAMES } from './animation.js'
-import { ATTRIBUTION, drawMap } from './tiles.js'
+import { drawMap } from './tiles.js'
+import { mapStyle } from './mapStyles.js'
 
 export const MONTH_COLORS = [
   '#ffd65a', '#5ac8ff', '#ff69a0', '#78eb96', '#ffa546', '#a582ff',
@@ -90,7 +91,8 @@ function shade(ctx, y, height, top, bottom) {
   ctx.fillRect(0, y, WIDTH, height)
 }
 
-export function drawFrame(ctx, anim, frame, { year, hook = '' }) {
+export function drawFrame(ctx, anim, frame, { year, hook = '', style }) {
+  const map = mapStyle(style)
   const camera = anim.cameras[frame]
   const dot = anim.dots[frame]
   const reveal = frame >= TRAVEL_FRAMES
@@ -98,8 +100,8 @@ export function drawFrame(ctx, anim, frame, { year, hook = '' }) {
 
   ctx.fillStyle = '#0b120e'
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
-  drawMap(ctx, camera)
-  ctx.fillStyle = 'rgba(4,14,8,0.42)'
+  drawMap(ctx, camera, map.layer)
+  ctx.fillStyle = map.shade
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
 
   drawRoutes(ctx, anim, dot, toScreen)
@@ -147,5 +149,5 @@ export function drawFrame(ctx, anim, frame, { year, hook = '' }) {
   const sub = reveal ? `${short.format(first)} – ${fmtDate.format(last)}` : fmtMonth.format(dot.t)
   text(ctx, title, WIDTH / 2, HEIGHT - 240, `600 68px ${SERIF}`)
   text(ctx, sub.toUpperCase(), WIDTH / 2, HEIGHT - 170, `500 26px ${SANS}`, '#d5d9d6', 5)
-  ATTRIBUTION.forEach((line, i) => text(ctx, line, WIDTH / 2, HEIGHT - 82 + i * 28, `500 19px ${SANS}`, '#aab2ad'))
+  map.credit.forEach((line, i) => text(ctx, line, WIDTH / 2, HEIGHT - 82 + i * 28, `500 19px ${SANS}`, '#aab2ad'))
 }

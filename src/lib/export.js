@@ -3,6 +3,7 @@ import { zipSync } from 'fflate'
 import { WIDTH, HEIGHT, FPS, TOTAL_FRAMES } from './animation.js'
 import { drawFrame } from './draw.js'
 import { preload } from './tiles.js'
+import { mapStyle } from './mapStyles.js'
 import { audioConfig, encodeMusic } from './music.js'
 
 /** Tries the wanted frame rate first, then 30 fps (many phones can't encode 1080p60). */
@@ -34,7 +35,7 @@ export async function exportVideo(anim, options, onProgress) {
   const frames = TOTAL_FRAMES / step
   const audio = await audioConfig()
   if (!audio) throw new Error('This browser cannot add the music. Use a recent Chrome, Edge or Safari.')
-  await preload(anim.cameras, (p) => onProgress('Downloading map', p))
+  await preload(anim.cameras, mapStyle(options.style).layer, (p) => onProgress('Downloading map', p))
 
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),

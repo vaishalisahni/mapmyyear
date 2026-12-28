@@ -4,6 +4,7 @@ import Guide from './components/Guide.jsx'
 import Result from './components/Result.jsx'
 import HeroMap from './components/HeroMap.jsx'
 import StepNav from './components/StepNav.jsx'
+import MapPicker from './components/MapPicker.jsx'
 import { buildRoute, listYears, privatePlaces } from './lib/timeline.js'
 import { placesNearRoute } from './lib/places.js'
 import { buildAnimation } from './lib/animation.js'
@@ -21,6 +22,7 @@ export default function App() {
   const [year, setYear] = useState('')
   const [radiusKm, setRadius] = useState(1)
   const [hook, setHook] = useState('')
+  const [style, setStyle] = useState('night')
   const [fps, setFps] = useState(() => (isPhone() ? 30 : 60))
   const [reading, setReading] = useState(false)
   const [busy, setBusy] = useState(null)
@@ -59,7 +61,7 @@ export default function App() {
   }, [built])
 
   // A finished video no longer matches once any setting changes.
-  useEffect(() => setResult(null), [built, hook, fps])
+  useEffect(() => setResult(null), [built, hook, fps, style])
   useEffect(() => () => result && [result.mp4Url, result.zipUrl].forEach(URL.revokeObjectURL), [result])
 
   function use(json, name) {
@@ -88,7 +90,7 @@ export default function App() {
     setError('')
     setBusy({ label: 'Starting', p: 0 })
     try {
-      const out = await exportVideo(built.anim, { year, hook, fps }, (label, p) => setBusy({ label, p }))
+      const out = await exportVideo(built.anim, { year, hook, fps, style }, (label, p) => setBusy({ label, p }))
       const file = new File([out.mp4], `${out.name}.mp4`, { type: 'video/mp4' })
       setResult({ name: out.name, file, mp4Url: URL.createObjectURL(out.mp4), zipUrl: URL.createObjectURL(out.zip) })
     } catch (e) {
@@ -165,7 +167,7 @@ export default function App() {
             <>
               <h2><span>3</span> Preview and create</h2>
               <div className="studio-grid">
-                <Preview anim={built.anim} year={year} hook={hook} paused={!!busy} />
+                <Preview anim={built.anim} year={year} hook={hook} style={style} paused={!!busy} />
                 <div className="card controls-card">
                   <div className="stats">
                     <div><b>{km}</b><small>km in {year}</small></div>
@@ -174,6 +176,7 @@ export default function App() {
                   {built.hidden === 0 && (
                     <p className="error">No home or work is marked in this file, so nothing is hidden. Check the preview before sharing.</p>
                   )}
+                  <MapPicker value={style} onChange={setStyle} disabled={!!busy} />
                   <label>
                     Year
                     <select value={year} onChange={(e) => setYear(e.target.value)} disabled={!!busy}>
@@ -233,13 +236,13 @@ export default function App() {
           </details>
           <details>
             <summary>Can I use the video anywhere?</summary>
-            <p>The satellite imagery is licensed CC BY-NC-SA 4.0: personal, non-commercial use only, and the credit at the bottom of the video must stay.</p>
+            <p>It depends on the map style. Each style shows its licence in the picker. Dark and Bright satellite are for non-commercial use only. Keep the map credit at the bottom of the video whichever you choose.</p>
           </details>
         </section>
       </main>
 
       <footer>
-        Imagery: <a href="https://cloudless.eox.at" target="_blank" rel="noreferrer">Sentinel-2 cloudless</a> by EOX (CC BY-NC-SA 4.0) ·
+        Maps: <a href="https://cloudless.eox.at" target="_blank" rel="noreferrer">Sentinel-2 cloudless</a> and <a href="https://maps.eox.at" target="_blank" rel="noreferrer">EOX maps</a> (© OpenStreetMap contributors) ·
         Place names: <a href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a> (CC BY 4.0) ·
         Not affiliated with Google.
       </footer>
