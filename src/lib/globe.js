@@ -1,18 +1,38 @@
 import { WIDTH, HEIGHT } from './animation.js'
 import { load, MAP_FAILED } from './tiles.js'
 
-// The whole world as 64 satellite tiles, wrapped onto a sphere by the graphics chip.
+// The whole world as satellite tiles, wrapped onto a sphere by the graphics chip.
+// Coarse levels come first: one tile already shows a globe, and it sharpens as more arrive.
 const Z = 3
 const SIDE = 2 ** Z
-const KEYS = (layer) => Array.from({ length: SIDE * SIDE }, (_, i) => `${layer}/${Z}/${i % SIDE}/${Math.floor(i / SIDE)}`)
+export const globeKeys = (layer) =>
+  Array.from({ length: Z + 1 }, (_, z) =>
+    Array.from({ length: 4 ** z }, (_, i) => `${layer}/${z}/${i % 2 ** z}/${Math.floor(i / 2 ** z)}`),
+  ).flat()
+const images = new Map()
 const RAD = Math.PI / 180
 
+const latitude = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y)))
+/** The flat map's scale at which the globe would have this radius on screen. */
+const scaleFor = (radius, y) => radius * 2 * Math.PI * Math.cos(latitude(y))
+const radiusOf = ({ y, s }) => s / (2 * Math.PI * Math.cos(latitude(y)))
+const INTRO_FRAMES = 150
+
+/** The camera for the globe style: it opens on the whole Earth and flies in to the trip. */
+export function globeCamera({ x, y, s }, frame) {
+  const near = Math.max(s, scaleFor(470, y))
+  const t = Math.min(1, frame / INTRO_FRAMES)
+  const ease = t * t * (3 - 2 * t)
+  const whole = scaleFor(470, y)
+  return { x, y, s: whole * (near / whole) ** ease }
+}
+
+/** 0 shows the globe, 1 the sharp flat map. Local trips would be too small to see on a sphere. */
+export const flatShare = (camera) => Math.max(0, Math.min(1, (radiusOf(camera) - 800) / 900))
+
 /** Where the globe is turned to and how big it is, taken from the flat map's camera. */
-export function globeView({ x, y, s }) {
-  const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y)))
-  // Matches the flat map's scale, but always stays recognisably a globe.
-  const radius = Math.max(470, Math.min(1500, s / (2 * Math.PI * Math.cos(lat))))
-  return { lon: (x * 360 - 180) * RAD, lat, radius }
+export function globeView(camera) {
+  return { lon: (camera.x * 360 - 180) * RAD, lat: latitude(camera.y), radius: radiusOf(camera) }
 }
 
 /** Screen position of a map point. Points on the far side are held on the horizon. */
@@ -91,51 +111,45 @@ function setup() {
 
   const world = document.createElement('canvas')
   world.width = world.height = SIDE * 256
-  return { canvas, gl, view: gl.getUniformLocation(program, 'view'), world, drawn: new Set(), layer: '', images: new Map() }
+  return { canvas, gl, view: gl.getUniformLocation(program, 'view'), world, layer: '', count: -1, at: 0 }
 }
 
 /** Fetches the world's tiles; they are painted onto the globe as they arrive. */
 export async function loadGlobe(layer, onProgress) {
   let done = 0
-  const keys = KEYS(layer)
   let next = 0
-  const images = (gpu ??= setup())?.images
+  const keys = globeKeys(layer)
   const worker = async () => {
     while (next < keys.length) {
       const key = keys[next++]
-      // A second round of tries: a gap would show as a flat patch on the globe.
-      const image = await load(key).catch(() => load(key)).catch(() => {
-        throw new Error(MAP_FAILED)
-      })
-      images?.set(key, image)
+      // A tile that fails is left to the coarser one already underneath it.
+      await load(key).then((image) => images.set(key, image), () => {})
       onProgress?.(++done / keys.length)
     }
   }
   await Promise.all(Array.from({ length: 6 }, worker))
+  // Without even the four tiles of level 1 there is no usable picture.
+  if (keys.slice(1, 5).some((key) => !images.has(key)) && !images.has(keys[0])) throw new Error(MAP_FAILED)
 }
 
 export function drawGlobe(ctx, view, layer) {
-  gpu ??= setup()
-  if (!gpu) return // no WebGL: routes are still drawn on the plain background
-  const { gl, canvas, world, images, drawn } = gpu
-  const paint = world.getContext('2d')
-  if (gpu.layer !== layer) {
-    gpu.layer = layer
-    drawn.clear()
+  if (gpu === undefined) gpu = setup() // null means no WebGL: don't try again every frame
+  if (!gpu) return
+  const { gl, canvas, world } = gpu
+  const ready = globeKeys(layer).filter((key) => images.has(key))
+  const changed = gpu.layer !== layer || gpu.count !== ready.length
+  // Uploading the picture is costly, so while tiles trickle in it happens a few times a second.
+  if (changed && (gpu.layer !== layer || ready.length === globeKeys(layer).length || performance.now() - gpu.at > 300)) {
+    const paint = world.getContext('2d')
     paint.fillStyle = '#0c2340'
     paint.fillRect(0, 0, world.width, world.height)
-    gpu.stale = true
-  }
-  KEYS(layer).forEach((key, i) => {
-    const image = images.get(key)
-    if (!image || drawn.has(key)) return
-    paint.drawImage(image, (i % SIDE) * 256, Math.floor(i / SIDE) * 256)
-    drawn.add(key)
-    gpu.stale = true
-  })
-  if (gpu.stale) {
+    for (const key of ready) {
+      const [, z, x, y] = key.split('/').map(Number)
+      const size = world.width / 2 ** z
+      paint.drawImage(images.get(key), x * size, y * size, size, size)
+    }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, world)
-    gpu.stale = false
+    Object.assign(gpu, { layer, count: ready.length, at: performance.now() })
   }
   gl.viewport(0, 0, canvas.width, canvas.height)
   gl.uniform3f(gpu.view, view.lon, view.lat, view.radius)

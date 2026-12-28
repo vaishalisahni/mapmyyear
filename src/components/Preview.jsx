@@ -58,7 +58,7 @@ export default function Preview({ anim, year, hook, style, photos, wrapped, song
     if (!anim) return
     const map = mapStyle(style)
     if (map.globe) loadGlobe(map.layer).catch(() => {})
-    else warm(anim.cameras, map.layer)
+    warm(anim.cameras, map.layer)
   }, [anim, style])
 
   useEffect(() => {

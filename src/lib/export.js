@@ -3,7 +3,7 @@ import { zipSync } from 'fflate'
 import { WIDTH, HEIGHT, FPS } from './animation.js'
 import { drawFrame } from './draw.js'
 import { preload } from './tiles.js'
-import { loadGlobe } from './globe.js'
+import { loadGlobe, globeCamera, flatShare } from './globe.js'
 import { mapStyle } from './mapStyles.js'
 import { audioConfig, encodeMusic, soundtrack, SAMPLE_RATE } from './music.js'
 import { cutSong } from './song.js'
@@ -40,7 +40,9 @@ export async function exportVideo(anim, options, onProgress) {
   if (!audio) throw new Error('This browser cannot add the music. Use a recent Chrome, Edge or Safari.')
   const map = mapStyle(options.style)
   const progress = (p) => onProgress('Downloading map', p)
-  await (map.globe ? loadGlobe(map.layer, progress) : preload(anim.cameras, map.layer, progress))
+  if (map.globe) await loadGlobe(map.layer, progress)
+  const flat = map.globe ? anim.cameras.map(globeCamera).filter((c) => flatShare(c) > 0) : anim.cameras
+  await preload(flat, map.layer, progress)
 
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),

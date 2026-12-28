@@ -2,7 +2,7 @@ import { WIDTH, HEIGHT, FPS, TRAVEL_FRAMES, atTime } from './animation.js'
 import { haversine } from './geo.js'
 import { statRows } from './stats.js'
 import { drawMap } from './tiles.js'
-import { drawGlobe, globeView, globeProject } from './globe.js'
+import { drawGlobe, globeView, globeProject, globeCamera, flatShare } from './globe.js'
 import { mapStyle } from './mapStyles.js'
 import { ICONS } from './transport.js'
 
@@ -191,7 +191,7 @@ function shade(ctx, y, height, top, bottom) {
 
 export function drawFrame(ctx, anim, frame, { year, hook = '', style, photos = [], wrapped }) {
   const map = mapStyle(style)
-  const camera = anim.cameras[frame]
+  const camera = map.globe ? globeCamera(anim.cameras[frame], frame) : anim.cameras[frame]
   const dot = anim.dots[frame]
   const reveal = frame >= anim.travel
   // Once the first journey is done, its route stays on screen and the second one plays.
@@ -200,15 +200,22 @@ export function drawFrame(ctx, anim, frame, { year, hook = '', style, photos = [
   const mine = theirs ? anim.dots[TRAVEL_FRAMES - 1] : dot
   const friend = theirs ? dot : beside?.started ? beside : null
   const total = beside ? dot.km + beside.km : theirs ? mine.km + dot.km : dot.km
-  const view = map.globe && globeView(camera)
+  const share = map.globe ? flatShare(camera) : 1
+  const view = share < 1 && globeView(camera)
+  const onMap = (p) => [(p.x - camera.x) * camera.s + WIDTH / 2, (p.y - camera.y) * camera.s + HEIGHT / 2]
+  // Between the two, points glide from their place on the sphere to their place on the map.
   const toScreen = view
-    ? (p) => globeProject(p, view)
-    : (p) => [(p.x - camera.x) * camera.s + WIDTH / 2, (p.y - camera.y) * camera.s + HEIGHT / 2]
+    ? (p) => {
+        const [gx, gy] = globeProject(p, view)
+        const [fx, fy] = onMap(p)
+        return [gx + (fx - gx) * share, gy + (fy - gy) * share]
+      }
+    : onMap
 
   ctx.fillStyle = '#0b120e'
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
   if (view) drawGlobe(ctx, view, map.layer)
-  else drawMap(ctx, camera, map.layer)
+  if (share > 0) drawMap(ctx, camera, map.layer, share)
   ctx.fillStyle = map.shade
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
 

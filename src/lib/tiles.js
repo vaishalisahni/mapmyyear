@@ -89,15 +89,16 @@ export async function preload(cameras, layer, onProgress) {
 }
 
 /** Draws the basemap; a missing tile is requested and a blurrier parent shown meanwhile. */
-export function drawMap(ctx, camera, layer) {
+export function drawMap(ctx, camera, layer, opacity = 1) {
   const { low, high, mix } = levels(camera)
+  ctx.globalAlpha = opacity
   drawLevel(ctx, tilesAt(camera, low), layer)
   // Fade the sharper level in, so zooming never "pops".
   if (high !== low) {
-    ctx.globalAlpha = mix
+    ctx.globalAlpha = opacity * mix
     drawLevel(ctx, tilesAt(camera, high), layer)
-    ctx.globalAlpha = 1
   }
+  ctx.globalAlpha = 1
 }
 
 function drawLevel(ctx, tiles, layer) {
