@@ -14,6 +14,8 @@ Or push to a Git repository and import it at vercel.com/new. Settings come from 
 
 ## Usage counts
 `api/track.js` keeps daily totals in MongoDB (database `mapmyyear`, collection `daily`).
+Unique visitors are counted with a keyed one-way hash of the IP and date, stored in `visitors`
+and deleted automatically after two days. Raw IP addresses are never stored.
 Set `MONGODB_URI` in the Vercel project's environment variables. Never commit it.
 Without it the site works normally and nothing is counted.
 

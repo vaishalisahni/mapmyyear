@@ -229,7 +229,7 @@ export default function App() {
           <h2>Questions</h2>
           <details>
             <summary>Is my location data safe?</summary>
-            <p>Your file is processed only in your browser and is not sent to this site. We count visits, files added and videos made as daily totals, with no names, IP addresses or locations saved. The map images are loaded from EOX, whose server can see which map areas your browser asked for.</p>
+            <p>Your file is processed only in your browser and is not sent to this site. We count visits, unique visitors, files added and videos made as daily totals. No names, IP addresses or locations are saved: to avoid counting you twice, a one-way code made from your IP address is kept for up to two days, then deleted. The map images are loaded from EOX, whose server can see which map areas your browser asked for.</p>
           </details>
           <details>
             <summary>How long does it take?</summary>
