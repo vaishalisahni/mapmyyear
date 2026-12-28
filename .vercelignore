@@ -1,0 +1,9 @@
+node_modules
+dist
+# personal location data and renders - must never be uploaded
+Timeline*.json
+Timeline*.zip
+location-history*.json
+gemini_travel_data.md
+*_video.zip
+*.mp4

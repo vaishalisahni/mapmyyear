@@ -1,0 +1,9 @@
+node_modules
+dist
+# personal location data and renders - never commit
+Timeline*.json
+Timeline*.zip
+*.mp4
+gemini_travel_data.md
+*_video.zip
+location-history*.json
