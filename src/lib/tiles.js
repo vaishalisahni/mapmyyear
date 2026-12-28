@@ -1,6 +1,8 @@
 import { WIDTH, HEIGHT } from './animation.js'
 import { tileUrl } from './mapStyles.js'
 
+export const MAP_FAILED = 'Could not download the map. Check your internet, then press Create my video again.'
+
 const done = new Map()
 const pending = new Map()
 
@@ -10,12 +12,12 @@ export function load(key) {
     const [layer, z, x, y] = key.split('/')
     const attempt = async (left) => {
       try {
-        const res = await fetch(tileUrl(layer, z, x, y))
+        const res = await fetch(tileUrl(layer, z, x, y), { signal: AbortSignal.timeout(20000) })
         if (!res.ok) throw new Error(`Map tile ${key}: HTTP ${res.status}`)
         return await createImageBitmap(await res.blob())
       } catch (err) {
         if (!left) throw err
-        await new Promise((r) => setTimeout(r, 800))
+        await new Promise((r) => setTimeout(r, 800 * (5 - left)))
         return attempt(left - 1)
       }
     }
@@ -56,13 +58,30 @@ export function tilesFor(camera) {
   return low === high ? tilesAt(camera, low) : [...tilesAt(camera, low), ...tilesAt(camera, high)]
 }
 
+/** A tile the server won't give is covered by a blurrier one from a level or two up. */
+export async function loadOrParent(key, get = load) {
+  const [layer, z, x, y] = key.split('/')
+  try {
+    return await get(key)
+  } catch {
+    for (let up = 1; up <= 3 && z - up >= 0; up++) {
+      try {
+        return await get(`${layer}/${z - up}/${x >> up}/${y >> up}`)
+      } catch {
+        // Try a coarser one.
+      }
+    }
+    throw new Error(MAP_FAILED)
+  }
+}
+
 export async function preload(cameras, layer, onProgress) {
   const keys = [...new Set(cameras.flatMap((c) => tilesFor(c).map((t) => `${layer}/${t.z}/${t.x}/${t.y}`)))]
   let next = 0
   let loaded = 0
   const worker = async () => {
     while (next < keys.length) {
-      await load(keys[next++])
+      await loadOrParent(keys[next++])
       onProgress?.(++loaded / keys.length)
     }
   }
@@ -85,7 +104,7 @@ function drawLevel(ctx, tiles, layer) {
   for (const t of tiles) {
     const key = `${layer}/${t.z}/${t.x}/${t.y}`
     if (!done.has(key)) load(key).catch(() => {})
-    for (let up = 0; up <= 6 && t.z - up >= 0; up++) {
+    for (let up = 0; t.z - up >= 0; up++) {
       const img = done.get(`${layer}/${t.z - up}/${t.x >> up}/${t.y >> up}`)
       if (!img) continue
       const part = 256 / 2 ** up
@@ -97,7 +116,10 @@ function drawLevel(ctx, tiles, layer) {
 }
 
 /** Fetches a few coarse tiles first, so the preview never shows black squares. */
-export function warm(cameras, layer) {
-  const coarse = cameras.filter((_, i) => i % 30 === 0).map((c) => ({ ...c, s: c.s / 8 }))
-  return preload(coarse, layer).catch(() => {})
+export async function warm(cameras, layer) {
+  const sample = cameras.filter((_, i) => i % 30 === 0)
+  // A handful of very coarse tiles arrives quickly; sharper ones follow.
+  for (const shrink of [64, 8]) {
+    await preload(sample.map((c) => ({ ...c, s: c.s / shrink })), layer).catch(() => {})
+  }
 }

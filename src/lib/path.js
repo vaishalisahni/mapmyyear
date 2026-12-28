@@ -44,7 +44,7 @@ export function roundCorners(points, passes = 2) {
       const a = pts[i]
       const b = pts[i + 1]
       for (const u of [0.25, 0.75]) {
-        const p = {}
+        const p = { mode: b.mode, trip: b.trip } // how this stretch was travelled
         for (const k of ['lat', 'lon', 't', 'km']) p[k] = a[k] + (b[k] - a[k]) * u
         out.push(p)
       }

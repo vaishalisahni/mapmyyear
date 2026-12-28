@@ -1,4 +1,5 @@
 import { haversine } from './geo.js'
+import { modeOf, arc } from './transport.js'
 
 const PRIVATE_TYPES = new Set(['HOME', 'WORK', 'INFERRED_HOME', 'INFERRED_WORK'])
 const MIN_STEP_KM = 0.025
@@ -26,6 +27,7 @@ export function normalize(data) {
     if (e.activity) {
       const a = e.activity
       out.activity = {
+        topCandidate: a.topCandidate,
         start: { latLng: a.start },
         end: { latLng: a.end },
         distanceMeters: Number(a.distanceMeters) || 0,
@@ -52,6 +54,14 @@ const segmentsOf = (data) => {
 
 export function listYears(data) {
   return [...new Set(segmentsOf(data).map((s) => s.startTime?.slice(0, 4)).filter(Boolean))].sort().reverse()
+}
+
+/** Segments of one year, optionally narrowed to dates (YYYY-MM-DD, both included). */
+export function inRange(data, { year, from = '', to = '' }) {
+  return segmentsOf(data).filter((s) => {
+    const day = s.startTime?.slice(0, 10)
+    return day?.startsWith(String(year)) && (!from || day >= from) && (!to || day <= to)
+  })
 }
 
 /** Every home/work location in the whole file (all years). */
@@ -97,9 +107,9 @@ export function hide(point, zones) {
  * One continuous chronological route. `km` on each point is the running total,
  * taken from the distances Google recorded for each trip.
  */
-export function buildRoute(data, { year, radiusKm = 1 }) {
-  const zones = privacyZones(privatePlaces(data), radiusKm)
-  const segs = segmentsOf(data).filter((s) => s.startTime?.startsWith(String(year)))
+export function buildRoute(data, { year, radiusKm = 1, from = '', to = '', alsoPrivate = [] }) {
+  const zones = privacyZones([...privatePlaces(data), ...alsoPrivate], radiusKm)
+  const segs = inRange(data, { year, from, to })
 
   const trips = segs
     .filter((s) => s.activity)
@@ -109,6 +119,7 @@ export function buildRoute(data, { year, radiusKm = 1 }) {
       a: parseLatLng(s.activity.start?.latLng),
       b: parseLatLng(s.activity.end?.latLng),
       km: (s.activity.distanceMeters ?? 0) / 1000,
+      mode: modeOf(s.activity.topCandidate?.type),
     }))
     .filter((t) => t.a && t.b)
     .sort((p, q) => p.t0 - q.t0)
@@ -132,7 +143,10 @@ export function buildRoute(data, { year, radiusKm = 1 }) {
     gapUntil(trip.t0)
     const inside = []
     for (; i < path.length && path[i].t <= trip.t1; i++) inside.push(path[i])
-    runs.push({ points: [{ ...trip.a, t: trip.t0 }, ...inside, { ...trip.b, t: trip.t1 }], km: trip.km })
+    const from = { ...trip.a, t: trip.t0 }
+    const to = { ...trip.b, t: trip.t1 }
+    const between = trip.mode === 'flight' ? arc(from, to) : inside
+    runs.push({ points: [from, ...between, to], km: trip.km, mode: trip.mode, trip: trips.indexOf(trip) + 1 })
   }
   gapUntil(Infinity)
 
@@ -148,7 +162,7 @@ export function buildRoute(data, { year, radiusKm = 1 }) {
       last.km = total
       return
     }
-    route.push({ lat: p.lat, lon: p.lon, t: p.t, km: total })
+    route.push({ lat: p.lat, lon: p.lon, t: p.t, km: total, mode: p.mode, trip: p.trip })
   }
 
   for (const run of runs) {
@@ -168,10 +182,10 @@ export function buildRoute(data, { year, radiusKm = 1 }) {
     pts.forEach((p, k) => {
       along += lens[k]
       total = base + (len ? (run.km * along) / len : k ? run.km : 0)
-      push(p, MIN_STEP_KM)
+      push({ ...p, mode: run.mode, trip: run.trip }, MIN_STEP_KM)
     })
   }
 
-  if (route.length < 2) throw new Error(`Not enough movement recorded in ${year}.`)
+  if (route.length < 2) throw new Error(from || to ? 'Not enough movement recorded between those dates.' : `Not enough movement recorded in ${year}.`)
   return route
 }

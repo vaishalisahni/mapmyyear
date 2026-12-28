@@ -1,10 +1,12 @@
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer'
 import { zipSync } from 'fflate'
-import { WIDTH, HEIGHT, FPS, TOTAL_FRAMES } from './animation.js'
+import { WIDTH, HEIGHT, FPS } from './animation.js'
 import { drawFrame } from './draw.js'
 import { preload } from './tiles.js'
+import { loadGlobe } from './globe.js'
 import { mapStyle } from './mapStyles.js'
-import { audioConfig, encodeMusic } from './music.js'
+import { audioConfig, encodeMusic, soundtrack, SAMPLE_RATE } from './music.js'
+import { cutSong } from './song.js'
 
 /** Tries the wanted frame rate first, then 30 fps (many phones can't encode 1080p60). */
 async function encoderConfig(wanted) {
@@ -32,10 +34,13 @@ export async function exportVideo(anim, options, onProgress) {
   const config = await encoderConfig(options.fps)
   const fps = config.framerate
   const step = FPS / fps
-  const frames = TOTAL_FRAMES / step
+  const total = anim.cameras.length
+  const frames = total / step
   const audio = await audioConfig()
   if (!audio) throw new Error('This browser cannot add the music. Use a recent Chrome, Edge or Safari.')
-  await preload(anim.cameras, mapStyle(options.style).layer, (p) => onProgress('Downloading map', p))
+  const map = mapStyle(options.style)
+  const progress = (p) => onProgress('Downloading map', p)
+  await (map.globe ? loadGlobe(map.layer, progress) : preload(anim.cameras, map.layer, progress))
 
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
@@ -75,7 +80,11 @@ export async function exportVideo(anim, options, onProgress) {
   await encoder.flush()
   if (failure) throw failure
   encoder.close()
-  await encodeMusic(muxer, audio.config)
+  const seconds = total / FPS
+  const track = options.song
+    ? await cutSong(options.song, options.songStart, seconds, SAMPLE_RATE)
+    : await soundtrack(seconds, anim.travel / FPS)
+  await encodeMusic(muxer, audio.config, track)
   muxer.finalize()
 
   const mp4 = new Uint8Array(muxer.target.buffer)

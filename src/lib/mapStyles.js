@@ -10,6 +10,8 @@ const osm = ['Map data © OpenStreetMap contributors and others', 'Rendering © 
 export const MAP_STYLES = [
   { id: 'night', name: 'Dark satellite', layer: 's2cloudless-2020_3857', shade: 'rgba(4,14,8,0.42)',
     licence: 'Non-commercial use', credit: sentinel(2020, 'CC BY-NC-SA 4.0') },
+  { id: 'globe', name: '3D Globe', layer: 's2cloudless_3857', globe: true, shade: 'rgba(0,0,0,0.05)',
+    licence: 'Commercial use OK', credit: sentinel(2016, 'CC BY 4.0') },
   { id: 'vivid', name: 'Bright satellite', layer: 's2cloudless-2024_3857', shade: 'rgba(0,0,0,0.14)',
     licence: 'Non-commercial use', credit: sentinel(2024, 'CC BY-NC-SA 4.0') },
   { id: 'classic', name: 'Classic satellite', layer: 's2cloudless_3857', shade: 'rgba(6,10,20,0.3)',

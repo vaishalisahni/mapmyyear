@@ -6,7 +6,6 @@ export const SAMPLE_RATE = 48000
 // 100 BPM puts exactly 10 bars in the 24 s journey; the last 4 s land on the zoom-out.
 const BEAT = 0.6
 const BAR = BEAT * 4
-const BARS = 10
 const DROP = 2 // bar where the drums come in
 
 // Fmaj7 – G – Em7 – Am7 (MIDI note numbers): hopeful, "road trip" feel.
@@ -65,8 +64,10 @@ function noise(ctx, out, buffer, { start, gain, decay, type = 'highpass', freq }
   src.stop(start + decay + 0.05)
 }
 
-async function render() {
-  const ctx = new OfflineAudioContext(2, SAMPLE_RATE * SECONDS, SAMPLE_RATE)
+async function render(seconds, journey) {
+  // Beat for as long as the dot is travelling, then the finale.
+  const BARS = Math.round(journey / BAR)
+  const ctx = new OfflineAudioContext(2, SAMPLE_RATE * seconds, SAMPLE_RATE)
 
   const hiss = ctx.createBuffer(1, SAMPLE_RATE * 3, SAMPLE_RATE)
   const samples = hiss.getChannelData(0)
@@ -78,8 +79,8 @@ async function render() {
 
   const master = ctx.createDynamicsCompressor()
   const fade = ctx.createGain()
-  fade.gain.setValueAtTime(1, SECONDS - 2)
-  fade.gain.linearRampToValueAtTime(0, SECONDS)
+  fade.gain.setValueAtTime(1, seconds - 2)
+  fade.gain.linearRampToValueAtTime(0, seconds)
   master.connect(fade).connect(ctx.destination)
 
   // Chords and bass "pump" around each kick, the usual reel groove.
@@ -130,7 +131,7 @@ async function render() {
   const end = BARS * BAR
   kick(ctx, master, end)
   for (const midi of [41, 53, 57, 60, 64, 69, 76]) {
-    tone(ctx, master, { midi, start: end, length: 3.8, gain: 0.07, type: 'triangle', attack: 0.02 })
+    tone(ctx, master, { midi, start: end, length: seconds - end - 0.2, gain: 0.07, type: 'triangle', attack: 0.02 })
   }
 
   const buffer = await ctx.startRendering()
@@ -144,8 +145,12 @@ async function render() {
   return buffer
 }
 
-let cached
-export const soundtrack = () => (cached ??= render())
+const cached = new Map()
+export function soundtrack(seconds = SECONDS, journey = SECONDS - 4) {
+  const key = `${seconds}/${journey}`
+  if (!cached.has(key)) cached.set(key, render(seconds, journey))
+  return cached.get(key)
+}
 
 /** AAC plays everywhere; Opus is the fallback where the browser can't make AAC. */
 export async function audioConfig() {
@@ -157,8 +162,7 @@ export async function audioConfig() {
   return null
 }
 
-export async function encodeMusic(muxer, config) {
-  const buffer = await soundtrack()
+export async function encodeMusic(muxer, config, buffer) {
   let failure = null
   const encoder = new AudioEncoder({
     output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
