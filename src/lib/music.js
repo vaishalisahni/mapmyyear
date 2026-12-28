@@ -53,16 +53,16 @@ function kick(ctx, out, start) {
   osc.stop(start + 0.35)
 }
 
-/** Filtered noise: claps, hi-hats, risers and the crash. */
-function noise(ctx, out, buffer, { start, gain, decay, type = 'highpass', freq, attack }) {
+/** Filtered noise for claps and hi-hats. Keep these hits short: long noise sounds like a whistle. */
+function noise(ctx, out, buffer, { start, gain, decay, type = 'highpass', freq }) {
   const src = ctx.createBufferSource()
   src.buffer = buffer
   const filter = ctx.createBiquadFilter()
   filter.type = type
   filter.frequency.value = freq
-  src.connect(filter).connect(envelope(ctx, out, start, gain, decay, attack))
+  src.connect(filter).connect(envelope(ctx, out, start, gain, decay))
   src.start(start)
-  src.stop(start + decay + (attack ?? 0) + 0.05)
+  src.stop(start + decay + 0.05)
 }
 
 async function render() {
@@ -110,7 +110,6 @@ async function render() {
       if (!midi) return
       const at = start + (i * BEAT) / 2
       tone(ctx, lead, { midi, start: at, length: 0.32, gain: drums ? 0.13 : 0.07, type: 'triangle' })
-      tone(ctx, lead, { midi: midi + 12, start: at, length: 0.18, gain: 0.025 })
     })
     if (!drums) continue
 
@@ -127,14 +126,9 @@ async function render() {
     }
   }
 
-  // Risers into the drop and into the zoom-out.
-  for (const hit of [DROP * BAR, BARS * BAR]) {
-    noise(ctx, master, hiss, { start: hit - BEAT * 3, gain: 0.14, attack: BEAT * 3, decay: 0.08, freq: 3000 })
-  }
   // Finale: one big hit and a ringing chord while every route is revealed.
   const end = BARS * BAR
   kick(ctx, master, end)
-  noise(ctx, master, hiss, { start: end, gain: 0.25, decay: 2.5, freq: 5000 })
   for (const midi of [41, 53, 57, 60, 64, 69, 76]) {
     tone(ctx, master, { midi, start: end, length: 3.8, gain: 0.07, type: 'triangle', attack: 0.02 })
   }

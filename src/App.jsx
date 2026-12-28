@@ -27,6 +27,7 @@ export default function App() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const studio = useRef(null)
+  const scrollWhenReady = useRef(false)
   const [over, setOver] = useState(false)
 
   useEffect(() => {
@@ -50,6 +51,13 @@ export default function App() {
     }
   }, [data, rows, year, radiusKm])
 
+  // After a new file, move down to the preview. This waits until it is on the page.
+  useEffect(() => {
+    if (!built.anim || !scrollWhenReady.current) return
+    scrollWhenReady.current = false
+    studio.current.scrollIntoView({ behavior: 'smooth' })
+  }, [built])
+
   // A finished video no longer matches once any setting changes.
   useEffect(() => setResult(null), [built, hook, fps])
   useEffect(() => () => result && [result.mp4Url, result.zipUrl].forEach(URL.revokeObjectURL), [result])
@@ -60,7 +68,7 @@ export default function App() {
     setData(json)
     setSource(name)
     setYear(years[0])
-    requestAnimationFrame(() => studio.current?.scrollIntoView({ behavior: 'smooth' }))
+    scrollWhenReady.current = true
   }
 
   async function onFile(file) {
