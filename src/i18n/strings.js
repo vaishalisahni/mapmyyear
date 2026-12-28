@@ -4,6 +4,7 @@ export const LANGUAGES = [
 
 // English text → [Hindi, Spanish, French, German, Portuguese, Indonesian, Ukrainian]
 export const STRINGS = {
+  '3 extras': ['3 अतिरिक्त फ़ीचर', '3 extras', '3 options', '3 Extras', '3 extras', '3 tambahan', '3 додатки'],
   'Could not download the map. Check your internet, then press Create my video again.': ['मैप डाउनलोड नहीं हुआ। इंटरनेट जाँचकर “मेरा वीडियो बनाएँ” फिर दबाएँ।', 'No se pudo descargar el mapa. Revisa tu conexión y vuelve a crear el vídeo.', 'Impossible de télécharger la carte. Vérifiez la connexion et relancez.', 'Karte konnte nicht geladen werden. Internet prüfen und erneut erstellen.', 'Não foi possível baixar o mapa. Verifique a internet e crie novamente.', 'Peta gagal diunduh. Periksa internet lalu buat lagi.', 'Не вдалося завантажити карту. Перевірте інтернет і створіть відео ще раз.'],
   'Sign in to buy Pro, or to use a Pro you already bought.': ['Pro खरीदने या पहले खरीदा हुआ Pro चलाने के लिए साइन इन करें।', 'Inicia sesión para comprar Pro o usar el que ya tienes.', 'Connectez-vous pour acheter Pro ou utiliser le vôtre.', 'Anmelden, um Pro zu kaufen oder zu nutzen.', 'Entre para comprar o Pro ou usar o que já tem.', 'Masuk untuk membeli Pro atau memakai Pro Anda.', 'Увійдіть, щоб купити Pro або скористатися придбаним.'],
   'Opening payment…': ['पेमेंट खुल रहा है…', 'Abriendo el pago…', 'Ouverture du paiement…', 'Zahlung wird geöffnet…', 'Abrindo pagamento…', 'Membuka pembayaran…', 'Відкриваємо оплату…'],
@@ -39,7 +40,6 @@ export const STRINGS = {
   'Keep the map credit at the bottom of the video.': ['वीडियो के नीचे लिखा मैप क्रेडिट रहने दें।', 'Mantén el crédito del mapa al pie del vídeo.', 'Gardez le crédit de la carte en bas de la vidéo.', 'Den Kartennachweis unten im Video lassen.', 'Mantenha o crédito do mapa no vídeo.', 'Biarkan kredit peta di bawah video.', 'Залиште підпис карти внизу відео.'],
   'Use this style': ['यह स्टाइल लगाएँ', 'Usar este estilo', 'Utiliser ce style', 'Diesen Stil nutzen', 'Usar este estilo', 'Pakai gaya ini', 'Вибрати цей стиль'],
   'one-time': ['एक बार', 'pago único', 'paiement unique', 'einmalig', 'pagamento único', 'sekali bayar', 'разово'],
-  '4 extras': ['4 अतिरिक्त फ़ीचर', '4 extras', '4 options', '4 Extras', '4 extras', '4 tambahan', '4 додатки'],
   'Car': ['कार', 'Coche', 'Voiture', 'Auto', 'Carro', 'Mobil', 'Авто'],
   'Flight': ['फ़्लाइट', 'Avión', 'Avion', 'Flug', 'Avião', 'Pesawat', 'Літак'],
   'Train': ['ट्रेन', 'Tren', 'Train', 'Zug', 'Trem', 'Kereta', 'Поїзд'],
@@ -73,7 +73,6 @@ export const STRINGS = {
   'Style': ['स्टाइल', 'Estilo', 'Style', 'Stil', 'Estilo', 'Gaya', 'Стиль'],
   'Your trip': ['आपकी यात्रा', 'Tu viaje', 'Votre voyage', 'Deine Reise', 'Sua viagem', 'Perjalanan Anda', 'Ваша подорож'],
   'Extras': ['अतिरिक्त', 'Extras', 'Options', 'Extras', 'Extras', 'Tambahan', 'Додатково'],
-  'Year Wrapped ending': ['साल का सार वाला अंत', 'Final resumen del año', 'Bilan de l’année', 'Jahresrückblick', 'Resumo do ano', 'Rangkuman tahun', 'Підсумок року'],
   'Photos on the map': ['मैप पर तस्वीरें', 'Fotos en el mapa', 'Photos sur la carte', 'Fotos auf der Karte', 'Fotos no mapa', 'Foto di peta', 'Фото на карті'],
   'Couple or friends map': ['कपल या दोस्तों का मैप', 'Mapa en pareja o amigos', 'Carte à deux ou entre amis', 'Paar- oder Freundeskarte', 'Mapa de casal ou amigos', 'Peta pasangan atau teman', 'Карта для пари чи друзів'],
   'One-time payment': ['एक बार का भुगतान', 'Pago único', 'Paiement unique', 'Einmalzahlung', 'Pagamento único', 'Sekali bayar', 'Разовий платіж'],

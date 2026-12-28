@@ -387,3 +387,6 @@ footer { font-size: 13px; }
 .buy .who { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; font-size: 14px; overflow-wrap: anywhere; }
 .buy .who .link { margin: 0; }
 .google { min-height: 44px; color-scheme: light; }
+
+/* The free Year Wrapped switch */
+.controls label.check { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }

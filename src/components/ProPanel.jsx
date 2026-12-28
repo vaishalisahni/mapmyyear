@@ -21,22 +21,16 @@ function Pick({ icon, title, note, added, accept, multiple, onFiles, children })
   )
 }
 
-export default function ProPanel({ account, pro, disabled, wrapped, setWrapped, onPhotos, photoNote, onSong, song, songStart, setSongStart, onFriend, friendName, together, setTogether, clear }) {
+export default function ProPanel({ account, pro, disabled, onPhotos, photoNote, onSong, song, songStart, setSongStart, onFriend, friendName, together, setTogether, clear }) {
   const { t } = useLanguage()
   return (
     <details className="pro">
       <summary>
         <b>✨ MapMyYear Pro</b>
-        <small>{PRICE} {t('one-time')} · {t('4 extras')}{!pro && !account.ready && ` · ${t('Coming soon')}`}</small>
+        <small>{PRICE} {t('one-time')} · {t('3 extras')}{!pro && !account.ready && ` · ${t('Coming soon')}`}</small>
       </summary>
       <ProBuy account={account} />
       <fieldset disabled={disabled || !pro}>
-        <label className="check">
-          <span aria-hidden="true">🏆</span>
-          {t('Year Wrapped ending (adds 4 seconds)')}
-          <input type="checkbox" role="switch" checked={wrapped} onChange={(e) => setWrapped(e.target.checked)} />
-        </label>
-
         <div className="picks">
           <Pick icon="📸" title={t('Photos on the map (up to 12)')} added={!!photoNote} multiple
             accept="image/jpeg,image/png,image/webp" onFiles={onPhotos}

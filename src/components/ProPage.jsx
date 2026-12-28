@@ -3,7 +3,6 @@ import ProBuy from './ProBuy.jsx'
 import { useLanguage } from '../i18n/index.jsx'
 
 const FEATURES = [
-  ['🏆', 'Year Wrapped ending', 'The video ends with your distance, trips, towns, longest trip and busiest month.'],
   ['📸', 'Photos on the map', 'Each photo appears when the dot reaches the time it was taken. Photos stay on your device.'],
   ['🎵', 'Your own song', 'Set automatically so the song’s drop lands on the zoom-out.'],
   ['💞', 'Couple or friends map', 'Their route is dotted white with a pink dot. Ask them first.'],

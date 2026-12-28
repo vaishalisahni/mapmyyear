@@ -379,6 +379,11 @@ export default function App() {
 
                   <div className="card">
                     <h3 className="group">{t('Extras')}</h3>
+                    <label className="check">
+                      <span aria-hidden="true">🏆</span>
+                      {t('Year Wrapped ending (adds 4 seconds)')}
+                      <input type="checkbox" role="switch" checked={wrapped} disabled={!!busy} onChange={(e) => setWrapped(e.target.checked)} />
+                    </label>
                     <button type="button" className="secondary wide" onClick={onStatsCard} disabled={!!busy}>
                       📊 {t('Download stats card (image)')}
                     </button>
@@ -401,7 +406,7 @@ export default function App() {
                     {error && <p className="error" role="alert">{t(error)}</p>}
                   </div>
 
-                  <ProPanel account={account} pro={pro} disabled={!!busy} wrapped={wrapped} setWrapped={setWrapped} onPhotos={onPhotos}
+                  <ProPanel account={account} pro={pro} disabled={!!busy} onPhotos={onPhotos}
                     photoNote={photoNote} onSong={onSong} song={song} songStart={songStart} setSongStart={setSongStart}
                     onFriend={onFriend} friendName={friend?.name} together={together} setTogether={setTogether} clear={clear} />
                 </div>
