@@ -130,8 +130,8 @@ export default function App() {
 
       <header className="hero">
         <div>
-          <p className="eyebrow">Travel Timeline</p>
-          <h1>Your year on the map, as a video</h1>
+          <p className="eyebrow">MapMyYear</p>
+          <h1>Turn your Google Maps Timeline into a travel video</h1>
           <p>A 28-second vertical animation of everywhere you went, made from your Google Maps Timeline.</p>
           <ul className="chips">
             <li>Free</li>
@@ -247,6 +247,10 @@ export default function App() {
 
         <section className="card faq">
           <h2>Questions</h2>
+          <details>
+            <summary>How do I make a travel video from Google Maps Timeline?</summary>
+            <p>Export your Timeline from your phone, add the file here, check the preview and tap Create my video. You get a 28-second vertical video for Instagram Reels, Stories or Shorts.</p>
+          </details>
           <details>
             <summary>Is my location data safe?</summary>
             <p>Your file is processed only in your browser and is not sent to this site. We count visits, unique visitors, files added and videos made as daily totals. No names, IP addresses or locations are saved: to avoid counting you twice, a one-way code made from your IP address is kept for up to two days, then deleted. The map images are loaded from EOX, whose server can see which map areas your browser asked for.</p>
