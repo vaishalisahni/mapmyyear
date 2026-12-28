@@ -13,6 +13,7 @@ import { readTimeline } from './lib/readFile.js'
 import { exportVideo } from './lib/export.js'
 import { demoData } from './lib/demo.js'
 import { track, trackVisit } from './lib/track.js'
+import { reloadOnce, watchForUpdate } from './lib/update.js'
 
 const isPhone = () => window.matchMedia('(pointer: coarse)').matches
 
@@ -32,6 +33,13 @@ export default function App() {
   const studio = useRef(null)
   const scrollWhenReady = useRef(false)
   const [over, setOver] = useState(false)
+  const [update, setUpdate] = useState('')
+
+  useEffect(() => watchForUpdate(setUpdate), [])
+  // Reload straight away if nothing would be lost; otherwise the banner lets the user choose.
+  useEffect(() => {
+    if (update && !data && !reading && !hook) reloadOnce(update)
+  }, [update, data, reading, hook])
 
   useEffect(trackVisit, [])
 
@@ -108,6 +116,13 @@ export default function App() {
 
   return (
     <>
+      {update && data && !busy && (
+        <div className="update" role="status">
+          A new version is ready. Download your video first, as refreshing clears your file.
+          <button onClick={() => window.location.reload()}>Refresh</button>
+        </div>
+      )}
+
       <header className="hero">
         <div>
           <p className="eyebrow">Travel Timeline</p>
