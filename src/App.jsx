@@ -4,6 +4,7 @@ import Guide from './components/Guide.jsx'
 import Result from './components/Result.jsx'
 import HeroMap from './components/HeroMap.jsx'
 import StepNav from './components/StepNav.jsx'
+import ThemeSwitch from './components/ThemeSwitch.jsx'
 import MapPicker from './components/MapPicker.jsx'
 import { buildRoute, listYears, privatePlaces } from './lib/timeline.js'
 import { placesNearRoute } from './lib/places.js'
@@ -122,6 +123,10 @@ export default function App() {
           <button onClick={() => window.location.reload()}>Refresh</button>
         </div>
       )}
+
+      <div className="topbar">
+        <ThemeSwitch />
+      </div>
 
       <header className="hero">
         <div>

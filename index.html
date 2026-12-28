@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b120e" />
+    <script>
+      try {
+        const t = localStorage.getItem('theme')
+        const light = t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches)
+        document.documentElement.dataset.theme = light ? 'light' : 'dark'
+      } catch {}
+    </script>
     <title>Travel Timeline — turn your Google Maps history into a video</title>
     <meta name="description" content="Make a 28-second vertical travel video from your Google Maps Timeline. Free, runs in your browser, your location file is never uploaded." />
     <meta property="og:title" content="Travel Timeline — your year of travel as a video" />
