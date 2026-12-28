@@ -12,6 +12,7 @@ import { loadFonts } from './lib/draw.js'
 import { readTimeline } from './lib/readFile.js'
 import { exportVideo } from './lib/export.js'
 import { demoData } from './lib/demo.js'
+import { track, trackVisit } from './lib/track.js'
 
 const isPhone = () => window.matchMedia('(pointer: coarse)').matches
 
@@ -31,6 +32,8 @@ export default function App() {
   const studio = useRef(null)
   const scrollWhenReady = useRef(false)
   const [over, setOver] = useState(false)
+
+  useEffect(trackVisit, [])
 
   useEffect(() => {
     const places = fetch(`${import.meta.env.BASE_URL}places.json`).then((r) => {
@@ -80,6 +83,7 @@ export default function App() {
     setReading(true)
     try {
       use(await readTimeline(file), file.name)
+      track('upload')
     } catch (e) {
       setError(e.message)
     }
@@ -91,6 +95,7 @@ export default function App() {
     setBusy({ label: 'Starting', p: 0 })
     try {
       const out = await exportVideo(built.anim, { year, hook, fps, style }, (label, p) => setBusy({ label, p }))
+      track(source.startsWith('Demo data') ? 'demo_video' : 'video')
       const file = new File([out.mp4], `${out.name}.mp4`, { type: 'video/mp4' })
       setResult({ name: out.name, file, mp4Url: URL.createObjectURL(out.mp4), zipUrl: URL.createObjectURL(out.zip) })
     } catch (e) {
@@ -224,7 +229,7 @@ export default function App() {
           <h2>Questions</h2>
           <details>
             <summary>Is my location data safe?</summary>
-            <p>Your file is processed only in your browser and is not sent to this site. The map images are loaded from EOX, whose server can see which map areas your browser asked for.</p>
+            <p>Your file is processed only in your browser and is not sent to this site. We count visits, files added and videos made as daily totals, with no names, IP addresses or locations saved. The map images are loaded from EOX, whose server can see which map areas your browser asked for.</p>
           </details>
           <details>
             <summary>How long does it take?</summary>
